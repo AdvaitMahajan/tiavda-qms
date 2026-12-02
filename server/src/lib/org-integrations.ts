@@ -81,20 +81,23 @@ export async function listOrgIntegrationStatus(
 
 export async function resolveEmailCreds(
   orgId: string | null,
-): Promise<{ api_key?: string; sender_email: string; sender_name: string }> {
+): Promise<{ api_key?: string; sender_email: string; sender_name: string; bcc_email?: string }> {
   let api_key = env.BREVO_API_KEY;
   let sender_email = env.SENDER_EMAIL;
   let sender_name = env.SENDER_NAME;
+  let bcc_email: string | undefined;
   if (orgId) {
     const row = await getOrgIntegration(orgId, 'email');
     if (row && row.is_active) {
       api_key = (row.secrets.api_key as string) || api_key;
       sender_email = (row.config.sender_email as string) || sender_email;
       sender_name = (row.config.sender_name as string) || sender_name;
+      bcc_email = (row.config.bcc_email as string)?.trim() || undefined;
     }
   }
   return {
     api_key,
+    bcc_email,
     sender_email: sender_email || 'noreply@globalgeotechnical.com',
     sender_name: sender_name || 'Global Geotechnical Consultancy',
   };

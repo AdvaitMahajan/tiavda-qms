@@ -342,7 +342,7 @@ function ManageOrgSheet({ org, onClose }: { org: Org; onClose: () => void }) {
             <h3 className="font-semibold text-sm mb-2">Integrations</h3>
             <div className="space-y-3">
               <IntegrationForm orgId={org.id} provider="email" label="Email (Brevo)" icon={Mail} status={integrations?.email}
-                configFields={[{ key: "sender_email", label: "Sender Email" }, { key: "sender_name", label: "Sender Name" }]}
+                configFields={[{ key: "sender_email", label: "Sender Email" }, { key: "sender_name", label: "Sender Name" }, { key: "bcc_email", label: "BCC Copy To (client emails)" }]}
                 secretFields={[{ key: "api_key", label: "Brevo API Key" }]} />
               <IntegrationForm orgId={org.id} provider="whatsapp" label="WhatsApp (WATI)" icon={MessageSquare} status={integrations?.whatsapp}
                 configFields={[{ key: "base_url", label: "WATI Base URL" }]}
@@ -372,7 +372,13 @@ function IntegrationForm({
   const save = useMutation({
     mutationFn: () =>
       apiClient.put(`/admin/orgs/${orgId}/integrations/${provider}`, {
-        config: Object.fromEntries(Object.entries(config).filter(([, v]) => v !== "")),
+        // The server replaces the whole config, so send every field — the stored
+        // value unless it was edited — or saving one field would wipe the others.
+        config: Object.fromEntries(
+          configFields
+            .map((f) => [f.key, (config[f.key] ?? String(status?.config?.[f.key] ?? "")).trim()])
+            .filter(([, v]) => v !== ""),
+        ),
         secrets: Object.fromEntries(Object.entries(secrets).filter(([, v]) => v !== "")),
         is_active: true,
       }),

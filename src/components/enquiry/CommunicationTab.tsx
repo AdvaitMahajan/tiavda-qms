@@ -58,6 +58,7 @@ export function CommunicationTab({ enquiryId }: { enquiryId: string }) {
         try {
           await apiClient.post("/integrations/email", {
             to: client.email,
+            client_facing: true,
             subject: subject || `Message regarding ${enq.ref_number}`,
             html_body: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;">
   <div style="background:#0F2A47;padding:24px;border-radius:8px 8px 0 0;">

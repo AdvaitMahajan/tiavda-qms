@@ -22,6 +22,7 @@ const emailSchema = z.object({
   attachment_path: z.string().optional(),
   attachment_bucket: z.string().optional(),
   attachment_url: z.string().optional(),
+  client_facing: z.boolean().optional(),
 });
 
 const whatsappSchema = z.object({

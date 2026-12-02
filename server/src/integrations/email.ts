@@ -17,6 +17,8 @@ export interface SendEmailInput {
   subject_prefix?: string;
   /** Reply-To address (e.g. the admin's email) so replies thread back to them. */
   reply_to?: string;
+  /** Template-less mail addressed to a client (Compose), so it gets the archive BCC too. */
+  client_facing?: boolean;
   /** Org whose provisioned Brevo creds to use; defaults to the request's org. */
   orgId?: string | null;
 }
@@ -92,6 +94,12 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
     htmlContent: html_body,
   };
   if (input.reply_to) payload.replyTo = { email: input.reply_to };
+  // Client-facing mail is blind-copied to the org's archive inbox (Admin Console
+  // → Email → BCC Copy To), so the firm keeps a copy of everything clients get.
+  const clientFacing = template ? !isInternalTemplate(template) : !!input.client_facing;
+  if (clientFacing && creds.bcc_email && !seen.has(creds.bcc_email.toLowerCase())) {
+    payload.bcc = [{ email: creds.bcc_email }];
+  }
   if (attachment) payload.attachment = attachment;
 
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
